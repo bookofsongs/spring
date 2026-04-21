@@ -1,0 +1,77 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: seckill-gateway
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: public
+        group: DEFAULT_GROUP
+      config:
+        server-addr: localhost:8848
+        namespace: public
+        group: DEFAULT_GROUP
+        file-extension: yaml
+        refresh-enabled: true
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # 用户服务
+        - id: seckill-user
+          uri: lb://seckill-user
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=1
+        # 商品服务
+        - id: seckill-product
+          uri: lb://seckill-product
+          predicates:
+            - Path=/api/product/**
+          filters:
+            - StripPrefix=1
+        # 订单服务
+        - id: seckill-order
+          uri: lb://seckill-order
+          predicates:
+            - Path=/api/order/**
+          filters:
+            - StripPrefix=1
+        # 秒杀服务
+        - id: seckill-seckill
+          uri: lb://seckill-seckill
+          predicates:
+            - Path=/api/seckill/**
+          filters:
+            - StripPrefix=1
+    sentinel:
+      enabled: true
+      transport:
+        dashboard: localhost:8080
+      datasource:
+        ds1:
+          nacos:
+            server-addr: localhost:8848
+            dataId: ${spring.application.name}-sentinel.json
+            groupId: DEFAULT_GROUP
+            rule-type: flow
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: 
+      database: 0
+      timeout: 5000ms
+
+logging:
+  level:
+    root: INFO
+    com.seckill.gateway: DEBUG

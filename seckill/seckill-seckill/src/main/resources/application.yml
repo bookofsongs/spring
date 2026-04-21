@@ -1,0 +1,83 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: seckill-seckill
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/seckill_seckill?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: 
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 50
+          max-idle: 20
+          min-idle: 10
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: com.seckill.seckill.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: seckill-group
+    send-message-timeout: 3000
+  consumer:
+    group: seckill-consumer-group
+    topic: seckill-order-topic
+
+cloud:
+  nacos:
+    discovery:
+      server-addr: localhost:8848
+      namespace: public
+      group: DEFAULT_GROUP
+    config:
+      server-addr: localhost:8848
+      namespace: public
+      group: DEFAULT_GROUP
+      file-extension: yaml
+      refresh-enabled: true
+
+sentinel:
+  transport:
+    dashboard: localhost:8080
+    port: 8719
+  datasource:
+    ds1:
+      nacos:
+        server-addr: localhost:8848
+        dataId: ${spring.application.name}-sentinel.json
+        groupId: DEFAULT_GROUP
+        rule-type: flow
+
+xxl:
+  job:
+    admin:
+      addresses: http://localhost:8080/xxl-job-admin
+    executor:
+      appname: seckill-executor
+      address: 
+      ip: 
+      port: 9999
+      logpath: /data/applogs/xxl-job/jobhandler
+      logretentiondays: 30
+    accessToken: 
+    enabled: true
+
+logging:
+  level:
+    com.seckill.seckill: debug
+    org.apache.rocketmq: info
